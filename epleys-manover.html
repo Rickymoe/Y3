@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epleys manøver – Y3 helseformidling</title>
+<meta name="description" content="Epleys manøver ved krystallsyke, med norsk stemme, figurer og nedtelling for venstre og høyre øre.">
+<meta name="theme-color" content="#12282d">
+<link rel="icon" href="images/ikon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="side">
+<div id="site-header"></div>
+<main class="tema-side">
+  <div class="innledning">
+    <h1>Epleys manøver</h1>
+    <p class="ingress">En øvelse mot krystallsyke (BPPV) i den bakre buegangen, den vanligste typen. Du velger øre, legger telefonen ved senga og følger stemmen.</p>
+  </div>
+
+  <section class="sikkerhet" aria-labelledby="sikkerhet-t">
+    <h2 id="sikkerhet-t">Les dette før du starter</h2>
+    <div class="nod">
+      <h3>Ring <a href="tel:113">113</a> ved</h3>
+      <ul>
+        <li>lammelser eller skjevt ansikt</li>
+        <li>utydelig tale</li>
+        <li>dobbeltsyn</li>
+        <li>plutselig, uvanlig kraftig hodepine</li>
+      </ul>
+      <p>Plutselig og uvanlig kraftig svimmelhet som varer i mer enn 15 minutter, krever legehjelp med en gang.</p>
+    </div>
+    <ul class="sjekk">
+      <li><strong>Diagnosen og siden må være kjent.</strong> Lege eller fysioterapeut skal ha fastslått krystallsyke og hvilket øre det gjelder. Det gjelder også hvis du har hatt det før.</li>
+      <li><strong>Ring lege først</strong> hvis du har nakke- eller ryggproblemer, karsykdom eller netthinneløsning.</li>
+      <li><strong>Plutselig hørselstap</strong> må undersøkes raskt. Kontakt lege eller legevakt samme dag.</li>
+      <li><strong>Ha gjerne noen hos deg.</strong> Svimmelheten kan bli sterkere mens du holder på. Det er vanlig.</li>
+      <li><strong>Ikke kjør bil</strong> mens du er svimmel.</li>
+    </ul>
+  </section>
+
+  <section class="oppsett" aria-labelledby="oppsett-t">
+    <h2 id="oppsett-t">Gjør klart</h2>
+    <svg id="valg-figur" class="figur" role="img" aria-label="Figur som sitter på senga med hodet vridd mot det syke øret, som er gult. Puta ligger bak ryggen."></svg>
+    <p class="figur-hjelp">Du ser senga skrått ned fra hodeenden. Venstre i bildet er din venstre side. Det syke øret er gult, og den hvite pila viser hvor nesen peker.</p>
+
+    <fieldset class="valg">
+      <legend>Hvilket øre er sykt?</legend>
+      <label><input type="radio" name="ore" value="venstre" checked autocomplete="off"><span>Venstre</span></label>
+      <label><input type="radio" name="ore" value="høyre" autocomplete="off"><span>Høyre</span></label>
+    </fieldset>
+    <fieldset class="valg">
+      <legend>Sekunder i hver stilling</legend>
+      <label><input type="radio" name="tid" value="30" autocomplete="off"><span>30</span></label>
+      <label><input type="radio" name="tid" value="45" autocomplete="off"><span>45</span></label>
+      <label><input type="radio" name="tid" value="60" checked autocomplete="off"><span>60</span></label>
+    </fieldset>
+
+    <p>Legg en pute på tvers der skuldrene kommer når du legger deg. Hodet skal havne bak puta. La det være plass til å sette deg opp på <strong data-frisk>høyre</strong> side av senga.</p>
+    <div class="lydtest">
+      <button type="button" id="prov-lyd" class="knapp">Prøv lyden</button>
+      <p id="stemme-status" role="status"></p>
+    </div>
+    <p id="sperre" class="varsel" role="alert" hidden></p>
+    <button type="button" id="start" class="knapp hoved">Start med venstre øre</button>
+  </section>
+
+  <section class="logg" aria-labelledby="logg-t">
+    <h2 id="logg-t">Loggen din</h2>
+    <p id="logg-antall"></p>
+    <p id="logg-borte"></p>
+    <p id="logg-rad" class="varsel" hidden></p>
+    <p class="dempet">Loggen ligger bare i denne nettleseren og sendes ikke noe sted.</p>
+    <button type="button" id="slett-logg" class="knapp" hidden>Slett loggen</button>
+  </section>
+
+  <section aria-labelledby="ofte-t">
+    <h2 id="ofte-t">Hvor ofte</h2>
+    <ul class="punkter">
+      <li>Gjør øvelsen én til tre ganger om dagen, med én til tre runder hver gang. <a href="#k-1177">1177</a></li>
+      <li>Stopp når du ikke lenger blir svimmel av den. <a href="#k-1177">1177</a>, <a href="#k-michigan">Michigan</a></li>
+      <li>Ikke behandle begge ører innen samme døgn. <a href="#k-michigan">Michigan</a></li>
+      <li>Kontakt den som ga deg diagnosen hvis du ikke er bedre etter en uke. <a href="#k-1177">1177</a></li>
+    </ul>
+    <p>De neste timene bør du unngå å bøye deg fram, legge hodet langt bakover eller ligge flatt for å hvile. Du kan sove som vanlig om natten. <a href="#k-michigan">Michigan</a></p>
+  </section>
+
+  <section aria-labelledby="stillinger-t">
+    <h2 id="stillinger-t">Alle stillingene for <span data-syk>venstre</span> øre</h2>
+    <ol id="oversikt" class="oversikt"></ol>
+  </section>
+
+  <section class="kilder" aria-labelledby="kilder-t">
+    <h2 id="kilder-t">Kilder</h2>
+    <p>Innholdet ble sist kontrollert mot kildene <time datetime="2026-12-26">26. desember 2026</time>. Siden er ikke gjennomgått av helsepersonell.</p>
+    <ul class="punkter">
+      <li id="k-1177"><a href="https://www.1177.se/Skane/sjukdomar--besvar/oron-nasa-och-hals/oron-och-balans/ovningar-vid-godartad-lagesyrsel/epleys-manover/">1177 (Sverige): Epleys manöver</a>. Pute under skuldrene, ett minutt per stilling, hvor ofte, og når du bør ta kontakt.</li>
+      <li id="k-michigan"><a href="https://patiented.uofmhealth.org/Portal/Default/en-US/RecordView/Index/4198">University of Michigan Health: Epley Maneuver for the Right Ear</a>, 2023. Vente til svimmelheten gir seg, ikke begge ører samme døgn, og råd for timene etterpå.</li>
+      <li id="k-hopkins"><a href="https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/home-epley-maneuver">Johns Hopkins Medicine: Home Epley Maneuver</a>. Hvem som bør spørre lege først, å ha noen hos seg, og bilkjøring.</li>
+      <li id="k-sml"><a href="https://sml.snl.no/Epleys_man%C3%B8ver">Store medisinske leksikon: Epleys manøver</a>, 2025. De seks stillingene.</li>
+      <li id="k-bergen"><a href="https://www.helse-bergen.no/behandlinger/krystallsyke/">Helse Bergen: Krystallsjuke (BPPV)</a>, 2025. 30 sekunder i stillingene, og hodet vridd når du setter deg opp.</li>
+      <li id="k-helsenorge">Helsenorge: <a href="https://www.helsenorge.no/sykdom/svimmelhet-og-balanseforstyrrelser/krystallsyke/">Krystallsyke</a>, <a href="https://www.helsenorge.no/sykdom/svimmelhet-og-balanseforstyrrelser/svimmelhet">Svimmelhet</a> og <a href="https://www.helsenorge.no/sykdom/hjerneslag/">Hjerneslag</a>. Når du bør søke hjelp.</li>
+      <li id="k-nhi"><a href="https://nhi.no/sykdommer/orenesehals/indre-ore-og-balanseorganer/plutselig-sensorinevralt-horselstap">NHI: Plutselig sensorinevralt hørselstap</a>, 2023. Hvorfor behandling bør starte raskt.</li>
+    </ul>
+    <h3>Der kildene er ulike</h3>
+    <ul class="punkter">
+      <li>1177 bruker ett minutt per stilling. Hopkins bruker 30 sekunder. Michigan ber deg vente til svimmelheten har gitt seg, og så 30 sekunder til. Derfor er 60 sekunder forvalgt.</li>
+      <li>1177 lar deg sitte ett minutt med hodet bøyd ned mot den friske siden. Michigan lar deg sitte i 15 minutter med hodet rett. Siden følger 1177 og ber deg deretter bli sittende til du er stø.</li>
+      <li>1177 lar hodet henge bakover også når du ligger på siden. Michigan vil ha hodet på linje med ryggraden, og figuren viser det.</li>
+    </ul>
+    <p id="frakoblet-status" class="dempet" role="status"></p>
+  </section>
+</main>
+<div id="site-footer"></div>
+</div>
+
+<section id="kjoring" class="kjoring" role="dialog" aria-modal="true" aria-label="Øvelsen pågår" hidden>
+  <div id="aktiv" class="aktiv">
+    <div class="kjor-topp">
+      <ol id="framdrift" aria-label="Stillinger"><li>A</li><li>B</li><li>C</li><li>D</li><li>E</li><li>F</li></ol>
+      <button type="button" class="knapp" data-avslutt>Avslutt</button>
+    </div>
+    <button type="button" id="mer" class="mer">
+      <svg id="kjor-figur" class="figur" aria-hidden="true"></svg>
+      <span id="mer-tekst"></span>
+    </button>
+    <div class="kjor-info">
+      <div class="kjor-tid" role="timer" aria-live="off"><span id="tid" class="tid"></span><span class="tid-info"><span id="tid-tekst"></span><span id="tid-pause" hidden>Pause</span></span></div>
+      <p id="fase-melding" class="kun-skjermleser" role="status"></p>
+      <div aria-live="polite">
+        <h2><span id="steg-bokstav" class="bokstav"></span> <span id="steg-tittel"></span></h2>
+        <p id="steg-tekst"></p>
+        <p id="steg-merknad" class="merknad"></p>
+      </div>
+      <p id="laas-status" class="dempet" hidden>Skjermen kan slukke av seg selv. Sett opp skjermtiden på telefonen.</p>
+    </div>
+    <div class="styring">
+      <button type="button" id="forrige" class="knapp">Forrige</button>
+      <button type="button" id="pause" class="knapp hoved">Pause</button>
+      <button type="button" id="neste" class="knapp">Neste</button>
+    </div>
+  </div>
+  <div id="ferdig" class="ferdig" hidden>
+    <h2 id="ferdig-tittel" tabindex="-1">Runden er ferdig</h2>
+    <p>Bli sittende til du er stø. Reis deg langsomt.</p>
+    <p id="ferdig-antall"></p>
+    <button type="button" id="angre" class="knapp">Ikke tell denne runden</button>
+    <h3>Er svimmelheten borte?</h3>
+    <div class="to">
+      <button type="button" id="svar-ja" class="knapp">Ja</button>
+      <button type="button" id="svar-nei" class="knapp">Ikke ennå</button>
+    </div>
+    <p id="svar" role="status"></p>
+    <button type="button" id="ny-runde" class="knapp hoved" hidden>Ta en runde til</button>
+    <button type="button" class="knapp" data-avslutt>Tilbake til siden</button>
+  </div>
+</section>
+
+<script src="js/stillinger.js"></script>
+<script src="js/figur.js"></script>
+<script src="js/logg.js"></script>
+<script src="js/lyd.js"></script>
+<script src="js/epley.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

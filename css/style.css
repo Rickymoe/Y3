@@ -1,0 +1,213 @@
+/* Rolig, mørk flate som ikke blender når du ligger. Gult betyr alltid det syke øret eller neste handling. */
+:root {
+  --bunn: #12282d;
+  --flate: #1a363c;
+  --linje: #3c5f66;
+  --kant: #7597a0;
+  --tekst: #eef4f1;
+  --dempet: #b4c8c9;
+  --graa: #8b9ea1;
+  --gul: #ffc857;
+  --nod: #ffb3a1;
+  --nod-flate: #4a2424;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+.kun-skjermleser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bunn);
+  color: var(--tekst);
+  font: 400 1.125rem/1.55 Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'Source Sans Pro', 'Noto Sans', sans-serif;
+}
+body.kjorer { overflow: hidden; }
+a { color: var(--gul); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--gul); outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.15; font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); letter-spacing: -.015em; }
+h2 { font-size: 1.6rem; margin-bottom: 1rem; }
+h3 { font-size: 1.2rem; margin-bottom: .4rem; }
+p { max-width: 62ch; text-wrap: pretty; }
+.dempet { color: var(--dempet); font-size: 1rem; }
+
+.topp, .bunn, main { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+.topp { padding: 1.1rem 0; }
+.merke { display: inline-block; padding: .5rem 0; color: var(--tekst); font-weight: 600; text-decoration: none; }
+.merke:hover { text-decoration: underline; }
+.bunn { padding: 2rem 0 3rem; color: var(--dempet); font-size: 1rem; }
+.ingress { font-size: 1.25rem; color: var(--dempet); margin-top: 1rem; }
+
+/* Forside */
+.forside { padding: 2rem 0 4rem; }
+.forside h1 { max-width: 16ch; }
+.tema {
+  display: grid; align-items: center; gap: 1rem 2.5rem;
+  margin-top: 2.5rem; padding: 1.25rem;
+  background: var(--flate); border-radius: 1.25rem;
+  color: inherit; text-decoration: none;
+}
+.tema:hover .tema-navn { text-decoration: underline; text-decoration-thickness: 2px; }
+.tema-tekst { display: grid; gap: .5rem; max-width: 34ch; }
+.tema-navn { font-size: 2rem; font-weight: 600; line-height: 1.1; color: var(--gul); }
+@media (min-width: 44rem) { .tema { grid-template-columns: 1.1fr 1fr; padding: 2rem; } }
+
+/* Temaside */
+.tema-side { display: grid; gap: 3.25rem; padding: 1rem 0 3rem; }
+.tema-side > * { min-width: 0; }
+.nod { background: var(--nod-flate); border-radius: .75rem; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
+.nod h3 { font-size: 1.4rem; color: var(--nod); }
+.nod a { color: inherit; }
+.nod ul { padding-left: 1.2rem; margin-bottom: .75rem; }
+.sjekk { list-style: none; padding: 0; display: grid; gap: .9rem; max-width: 62ch; }
+.punkter { padding-left: 1.2rem; display: grid; gap: .6rem; max-width: 62ch; margin-bottom: 1rem; }
+.kilder h2 + p { margin-bottom: 1rem; }
+.kilder h3 { margin-top: 1.75rem; }
+.kilder li:target { background: var(--flate); }
+.kilder a { overflow-wrap: anywhere; }
+.varsel { background: var(--nod-flate); color: var(--tekst); border-radius: .75rem; padding: .9rem 1.1rem; margin: 1rem 0; }
+.logg p { margin-bottom: .4rem; }
+.logg .knapp { margin-top: .75rem; }
+
+.oppsett { background: var(--flate); border-radius: 1.25rem; padding: 1.25rem; }
+.oppsett > * + * { margin-top: 1.1rem; }
+.figur-hjelp { font-size: 1rem; color: var(--dempet); margin-top: .25rem; }
+.valg { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.valg legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+.valg label { flex: 1; position: relative; }
+.valg input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.valg span {
+  display: grid; place-items: center; min-height: 3.75rem;
+  border: 2px solid var(--kant); border-radius: .75rem; font-size: 1.25rem;
+}
+.valg input:checked + span { background: var(--tekst); border-color: var(--tekst); color: var(--bunn); font-weight: 600; }
+.valg input:focus-visible + span { outline: 3px solid var(--gul); outline-offset: 3px; }
+.lydtest { display: grid; gap: .6rem; justify-items: start; }
+.lydtest p { font-size: 1rem; color: var(--dempet); }
+
+.knapp {
+  min-height: 3rem; padding: .6rem 1.2rem;
+  background: transparent; color: var(--tekst);
+  border: 2px solid var(--kant); border-radius: .75rem;
+  font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.knapp:hover:not(:disabled) { border-color: var(--tekst); }
+.knapp:active:not(:disabled) { transform: translateY(1px); }
+.knapp:disabled { opacity: .45; cursor: default; }
+.knapp.hoved { background: var(--gul); border-color: var(--gul); color: #1d1a10; }
+#start { width: 100%; min-height: 4.5rem; font-size: 1.4rem; }
+
+.bokstav {
+  display: inline-grid; place-items: center; width: 1.7em; height: 1.7em;
+  border-radius: 50%; background: var(--tekst); color: var(--bunn); font-weight: 600;
+}
+.oversikt { list-style: none; padding: 0; display: grid; gap: 2rem; }
+.oversikt li { display: grid; gap: .5rem; align-content: start; }
+.oversikt .figur { background: var(--flate); border-radius: 1rem; }
+.oversikt h3 { margin: .4rem 0; }
+.merknad { color: var(--dempet); margin-top: .4rem; }
+.merknad:empty { display: none; }
+@media (min-width: 40rem) { .oversikt { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 60rem) {
+  .oversikt { grid-template-columns: repeat(3, 1fr); }
+  .tema-side { grid-template-columns: 1fr 1fr; column-gap: 3.5rem; }
+  .tema-side > * { grid-column: 1 / -1; }
+  .tema-side > .sikkerhet { grid-column: 1; }
+  .tema-side > .oppsett { grid-column: 2; padding: 1.75rem; }
+  .tema-side > .logg { grid-column: 1; }
+  .tema-side > .logg + section { grid-column: 2; }
+}
+
+/* Figur */
+.figur { display: block; width: 100%; height: auto; }
+.figur path { stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.figur .seng-topp { fill: #42707a; }
+.figur .seng-front { fill: #2c525a; }
+.figur .seng-side { fill: #234449; }
+.figur .pute-side { fill: #9db3b4; }
+.figur .pute-topp { fill: #e3ecea; }
+.figur .pute-front { fill: #b3c6c6; }
+.figur .bukse { stroke: #1b3850; }
+.figur .sokk { stroke: #dfe7e4; }
+.figur .kropp { fill: #8fb9d6; stroke: #8fb9d6; stroke-width: 13; }
+.figur .genser-arm { stroke: #a9cce4; }
+.figur .hud-arm, .figur .nese { stroke: #e3bd9f; }
+.figur .nese { stroke: #c98f6d; stroke-width: 5; }
+.figur .hud-felt { fill: #efcfb5; stroke: none; }
+.figur .har { fill: #4b372b; }
+.figur .ore { fill: #efcfb5; }
+.figur .ore-syk { fill: var(--gul); stroke: #1d1a10; stroke-width: 1.2; }
+.figur .pil-kant { stroke: #12282d; stroke-width: 6.5; }
+.figur .pil { stroke: #fff; stroke-width: 2.6; }
+.figur .oye { fill: #2b2320; }
+.figur .munn { stroke: #a55c4b; stroke-width: 1.6; }
+
+/* Fullskjerm under øvelsen */
+.kjoring {
+  position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--bunn);
+  padding: max(.75rem, env(safe-area-inset-top)) 1rem 0;
+}
+.aktiv {
+  max-width: 68rem; margin-inline: auto;
+  display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr);
+  /* Figuren tar plassen som er igjen, så teksten aldri havner bak knappene. */
+  height: 100%; grid-template-rows: auto minmax(8rem, 1fr) minmax(0, auto) auto;
+}
+.kjor-topp { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+#framdrift { list-style: none; padding: 0; display: flex; gap: clamp(0rem, 1vw, .3rem); }
+#framdrift li { width: clamp(1.6rem, 7.5vw, 1.9rem); height: clamp(1.6rem, 7.5vw, 1.9rem); display: grid; place-items: center; border-radius: 50%; color: var(--dempet); font-weight: 600; }
+#framdrift .gjort { background: var(--linje); color: var(--tekst); }
+#framdrift [aria-current] { background: var(--tekst); color: var(--bunn); }
+.mer {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: .25rem; width: 100%; min-height: 0; padding: .5rem;
+  background: var(--flate); color: var(--tekst); border: 2px solid transparent; border-radius: 1.25rem;
+  font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.mer .figur { height: 100%; min-height: 0; }
+#mer-tekst { visibility: hidden; padding-bottom: .3rem; }
+[data-del="hold"] .mer { border-color: var(--gul); }
+[data-del="hold"] #mer-tekst { visibility: visible; }
+.kjor-tid { display: flex; align-items: center; gap: .9rem; min-height: 5rem; font-weight: 600; }
+.tid { font-size: 5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tid-info { display: grid; }
+#tid-pause { color: var(--gul); }
+[data-del="hold"] .tid { color: var(--gul); }
+[data-del="lytt"] .tid, [data-del="starter"] .tid { font-size: 2.75rem; color: var(--graa); }
+[data-del="lytt"] #tid-tekst, [data-del="starter"] #tid-tekst { font-size: 1.5rem; }
+[data-del="lytt"] .tid, [data-del="starter"] .tid { order: 1; }
+.kjor-info { min-height: 0; overflow-y: auto; }
+.kjor-info h2 { margin-bottom: .4rem; }
+.styring { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: .6rem; background: var(--bunn); padding: .5rem 0 max(1rem, env(safe-area-inset-bottom)); }
+.styring .knapp { min-width: 0; min-height: 5rem; font-size: 1.2rem; padding-inline: .2rem; }
+.ferdig { max-width: 34rem; margin: 4vh auto; display: grid; gap: 1.1rem; }
+.ferdig h2 { font-size: 2.2rem; margin: 0; }
+.ferdig h2:focus { outline: none; }
+.ferdig h3 { font-size: 1.5rem; margin: 1rem 0 0; }
+.ferdig .knapp { min-height: 4rem; }
+.to { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+@media (min-width: 60rem), (orientation: landscape) and (min-width: 40rem) {
+  .aktiv { grid-template-columns: 1.1fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 2.5rem; }
+  .kjor-topp { grid-column: 1 / -1; }
+  .mer { grid-row: 2 / 4; }
+  .kjor-info { display: flex; flex-direction: column; justify-content: safe center; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Lave skjermer: mindre tekst og lavere knapper, så figuren beholder plassen. */
+@media (max-height: 46rem) {
+  .aktiv { gap: .5rem; }
+  .kjor-tid { min-height: 3.25rem; }
+  .tid { font-size: 3.5rem; }
+  [data-del="lytt"] .tid, [data-del="starter"] .tid { font-size: 2rem; }
+  [data-del="lytt"] #tid-tekst, [data-del="starter"] #tid-tekst { font-size: 1.2rem; }
+  .kjor-info { font-size: 1rem; line-height: 1.4; }
+  .kjor-info h2 { font-size: 1.25rem; margin-bottom: .25rem; }
+  .kjor-info .bokstav { width: 1.5em; height: 1.5em; }
+  .kjor-info .merknad { margin-top: .2rem; }
+  .styring { padding: .25rem 0 max(.5rem, env(safe-area-inset-bottom)); }
+  .styring .knapp { min-height: 3.75rem; }
+  #mer-tekst { font-size: 1rem; line-height: 1.3; }
+}
+/* Liggende telefon: teksten får mest bredde. */
+@media (max-height: 26rem) and (orientation: landscape) and (min-width: 40rem) {
+  .aktiv { grid-template-columns: 1fr 1.3fr; }
+}

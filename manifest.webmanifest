@@ -1,0 +1,11 @@
+{
+  "name": "Y3 helseformidling",
+  "short_name": "Y3 helse",
+  "lang": "nb",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12282d",
+  "theme_color": "#12282d",
+  "icons": [{ "src": "images/ikon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
