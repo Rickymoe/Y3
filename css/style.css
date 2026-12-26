@@ -8,7 +8,6 @@
   --dempet: #b4c8c9;
   --graa: #8b9ea1;
   --gul: #ffc857;
-  --nod: #ffb3a1;
   --nod-flate: #4a2424;
   color-scheme: dark;
 }
@@ -55,10 +54,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 /* Temaside */
 .tema-side { display: grid; gap: 3.25rem; padding: 1rem 0 3rem; }
 .tema-side > * { min-width: 0; }
-.nod { background: var(--nod-flate); border-radius: .75rem; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
-.nod h3 { font-size: 1.4rem; color: var(--nod); }
-.nod a { color: inherit; }
-.nod ul { padding-left: 1.2rem; margin-bottom: .75rem; }
+.avbryt { max-width: 62ch; margin-bottom: 1rem; }
 .sjekk { list-style: none; padding: 0; display: grid; gap: .9rem; max-width: 62ch; }
 .punkter { padding-left: 1.2rem; display: grid; gap: .6rem; max-width: 62ch; margin-bottom: 1rem; }
 .kilder h2 + p { margin-bottom: 1rem; }
