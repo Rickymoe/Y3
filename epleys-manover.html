@@ -57,6 +57,15 @@
       <label><input type="radio" name="tid" value="60" checked autocomplete="off"><span>60</span></label>
     </fieldset>
 
+    <fieldset class="valg">
+      <legend>Slik går øvelsen</legend>
+      <label><input type="radio" name="modus" value="interaktivt" checked autocomplete="off" aria-describedby="modus-hjelp"><span>Interaktivt</span></label>
+      <label><input type="radio" name="modus" value="program" autocomplete="off" aria-describedby="modus-hjelp"><span>Ferdig program</span></label>
+    </fieldset>
+    <p id="modus-hjelp" class="figur-hjelp"></p>
+    <label class="bryter"><input type="checkbox" role="switch" id="skjerm" checked autocomplete="off" aria-describedby="skjerm-status"><span>Hold skjermen på</span></label>
+    <p id="skjerm-status" class="figur-hjelp" role="status"></p>
+
     <p>Legg en pute på tvers der skuldrene kommer når du legger deg. Hodet skal havne bak puta. La det være plass til å sette deg opp på <strong data-frisk>høyre</strong> side av senga.</p>
     <div class="lydtest">
       <button type="button" id="prov-lyd" class="knapp">Prøv lyden</button>
@@ -127,13 +136,14 @@
     </button>
     <div class="kjor-info">
       <div class="kjor-tid" role="timer" aria-live="off"><span id="tid" class="tid"></span><span class="tid-info"><span id="tid-tekst"></span><span id="tid-pause" hidden>Pause</span></span></div>
+      <button type="button" id="trykk" class="knapp hoved trykk" hidden></button>
       <p id="fase-melding" class="kun-skjermleser" role="status"></p>
       <div aria-live="polite">
         <h2><span id="steg-bokstav" class="bokstav"></span> <span id="steg-tittel"></span></h2>
         <p id="steg-tekst"></p>
         <p id="steg-merknad" class="merknad"></p>
       </div>
-      <p id="laas-status" class="dempet" hidden>Skjermen kan slukke av seg selv. Sett opp skjermtiden på telefonen.</p>
+      <p id="laas-status" class="dempet" hidden>Skjermen kan slukke av seg selv. Øk skjermtiden i telefonens innstillinger.</p>
     </div>
     <div class="styring">
       <button type="button" id="forrige" class="knapp">Forrige</button>

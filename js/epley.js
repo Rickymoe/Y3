@@ -4,10 +4,18 @@
   const MAKS_PER_GANG = 3;
   const MAKS_PER_DAG = 9;
 
-  const valg = { ore: 'venstre', tid: 60 };
+  const PAAMINNELSE = 30000; // ms mellom påminnelsene i «Interaktivt»
+  const SPERRETID = 700; // ms, så et dobbelttrykk ikke hopper over noe
+  const PAA_PLASS = 'Trykk når du er på plass';
+  const GITT_SEG = 'Trykk når svimmelheten har gitt seg';
+  const LAGER = 'y3-epley-valg';
+  const valg = { ore: 'venstre', tid: 60, modus: 'interaktivt', skjerm: true };
+  let faseStart = 0;
+  let knappet = -SPERRETID;
+  let henterLaas = false;
   let steg = [];
   let nr = 0;
-  let fase = 'av'; // av, flytt, hold, ferdig
+  let fase = 'av'; // av, flytt, klar, hold, vent, ferdig. klar og vent finnes bare i «Interaktivt».
   let pause = false;
   let igjen = 0; // millisekunder
   let snakker = false;
@@ -21,6 +29,27 @@
   let valgFigur, kjorFigur;
 
   const stor = (s) => s[0].toUpperCase() + s.slice(1);
+
+  const interaktivt = () => valg.modus === 'interaktivt';
+  const nyFase = (navn) => { fase = navn; faseStart = performance.now(); };
+
+  function lesValg() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LAGER)) || {};
+      if (v.modus === 'program') valg.modus = v.modus;
+      if (v.skjerm === false) valg.skjerm = false;
+    } catch (feil) { /* uten lagring brukes standardvalgene */ }
+    document.querySelector(`input[name="modus"][value="${valg.modus}"]`).checked = true;
+    $('skjerm').checked = valg.skjerm;
+  }
+  function lagreValg() {
+    try { localStorage.setItem(LAGER, JSON.stringify({ modus: valg.modus, skjerm: valg.skjerm })); } catch (feil) { /* se over */ }
+  }
+  function visModus() {
+    $('modus-hjelp').textContent = interaktivt()
+      ? 'Du trykker på skjermen når du er på plass, og igjen når svimmelheten har gitt seg.'
+      : 'Øvelsen går av seg selv fra stilling til stilling.';
+  }
 
   // ---------- Oppsett ----------
   function visValg() {
@@ -49,9 +78,12 @@
   }
 
   function visStemme() {
+    const signaler = interaktivt()
+      ? 'En lang tone betyr at holdetiden starter, og to fallende toner at den er ute.'
+      : 'Tre korte, lyse pip teller ned det siste, og en lang tone betyr at holdetiden starter.';
     $('stemme-status').textContent = Lyd.harStemme
       ? `Norsk stemme er klar: ${Lyd.stemmenavn}.`
-      : 'Fant ingen norsk stemme på enheten. Du får pipelyder og tekst: ett pip for A, to for B og videre til seks for F. Tre korte, lyse pip teller ned det siste, og en lang tone betyr at holdetiden starter. Be gjerne noen lese høyt.';
+      : `Fant ingen norsk stemme på enheten. Du får pipelyder og tekst: ett pip for A, to for B og videre til seks for F. ${signaler} Be gjerne noen lese høyt.`;
   }
 
   function visLogg() {
@@ -73,18 +105,45 @@
   }
 
   // ---------- Våken skjerm ----------
+  const RAAD = 'Øk skjermtiden i telefonens innstillinger før du starter.';
+
+  // Prøver låsen på startsiden, så et avslag vises før øvelsen begynner.
+  async function sjekkSkjerm() {
+    const status = $('skjerm-status');
+    if (!valg.skjerm) { status.textContent = `Av. Skjermen kan slukke under øvelsen. ${RAAD}`; return; }
+    if (!('wakeLock' in navigator)) { status.textContent = `Denne nettleseren kan ikke holde skjermen på. ${RAAD}`; return; }
+    if (document.visibilityState !== 'visible') return;
+    try {
+      const prove = await navigator.wakeLock.request('screen');
+      await prove.release();
+      if (valg.skjerm) status.textContent = 'Skjermen holdes på mens øvelsen pågår.';
+    } catch (feil) {
+      if (valg.skjerm) status.textContent = `Telefonen avslo å holde skjermen på, for eksempel på grunn av strømsparing. ${RAAD}`;
+    }
+  }
+
+  const paagaar = () => fase !== 'av' && fase !== 'ferdig';
+
   async function holdVaaken() {
+    if (!valg.skjerm) { $('laas-status').hidden = true; return; }
     if (!('wakeLock' in navigator)) { $('laas-status').hidden = false; return; }
-    if (laas && !laas.released) return;
+    if (henterLaas || (laas && !laas.released)) return;
+    henterLaas = true;
     try {
       const ny = await navigator.wakeLock.request('screen');
-      if (fase === 'av') { ny.release(); return; }
+      if (!paagaar()) { ny.release(); return; }
       laas = ny;
       $('laas-status').hidden = true;
-    } catch (feil) { $('laas-status').hidden = false; }
+      // Systemet kan ta låsen tilbake, for eksempel ved strømsparing.
+      ny.addEventListener?.('release', () => {
+        if (laas === ny && paagaar() && document.visibilityState === 'visible') $('laas-status').hidden = false;
+      });
+    } catch (feil) { $('laas-status').hidden = false; } finally { henterLaas = false; }
   }
   function slippSkjerm() {
-    if (laas) { laas.release().catch(() => {}); laas = null; }
+    const gammel = laas;
+    laas = null;
+    if (gammel) gammel.release().catch(() => {});
   }
 
   // ---------- Selve runden ----------
@@ -96,7 +155,10 @@
     $('kjoring').hidden = false;
     $('side').inert = true;
     document.body.classList.add('kjorer');
-    fase = 'flytt';
+    nyFase('flytt');
+    $('kjoring').classList.toggle('interaktiv', interaktivt());
+    $('mer').disabled = interaktivt();
+    if (interaktivt()) $('mer').setAttribute('aria-hidden', 'true'); else $('mer').removeAttribute('aria-hidden');
     holdVaaken();
     const klar = Lyd.laasOpp();
     clearInterval(klokke);
@@ -110,7 +172,8 @@
   function gaaTil(i) {
     nr = i;
     const s = steg[nr];
-    fase = 'flytt';
+    nyFase('flytt');
+    Lyd.stopp();
     settPause(false);
     sagtTi = false;
     $('ferdig').hidden = true;
@@ -144,15 +207,42 @@
     if (min !== sekvens) return;
     if (!lest) igjen = Math.max(igjen, TEKSTTID * 1000);
     snakker = false;
+    if (interaktivt()) ventPaaPlass(); else tegnTid();
+  }
+
+  function ventPaaPlass() {
+    nyFase('klar');
+    tegnTid();
+    Lyd.si(PAA_PLASS);
+  }
+
+  function ventPaaBedring() {
+    nyFase('vent');
+    igjen = PAAMINNELSE;
+    tegnTid();
+    Lyd.tidenUte();
+    const min = ++sekvens;
+    setTimeout(() => { if (min === sekvens && fase === 'vent' && !pause) Lyd.si(GITT_SEG); }, 1100);
+  }
+
+  function videre() {
+    if (nr === steg.length - 1) fullfor(); else gaaTil(nr + 1);
+  }
+
+  function trykk() {
+    if (pause || performance.now() - faseStart < SPERRETID) return;
+    if (fase === 'klar') startHold();
+    else if (fase === 'vent') videre();
   }
 
   function startHold() {
     const s = steg[nr];
-    fase = 'hold';
+    nyFase('hold');
     sagtTi = false;
     igjen = (s.fastTid || valg.tid) * 1000;
     Lyd.startsignal();
     Lyd.si(s.fastTid ? 'Sitt slik et øyeblikk.' : `Hold stillingen i ${valg.tid} sekunder, og til svimmelheten har gitt seg.`);
+    tegnTid();
   }
 
   function tikk() {
@@ -165,14 +255,27 @@
       igjen -= dt;
       if (igjen <= 0) startHold();
       else pipNed();
+    } else if (fase === 'klar') {
+      return;
+    } else if (fase === 'vent') {
+      igjen -= dt;
+      if (igjen <= 0) {
+        igjen = PAAMINNELSE;
+        Lyd.si(GITT_SEG).then((lest) => { if (!lest && fase === 'vent' && !pause) Lyd.paaminnelse(); });
+      }
+      return;
     } else {
       igjen -= dt;
-      if (!sagtTi && igjen <= 10000 && igjen > 3000 && !steg[nr].fastTid) {
+      if (!interaktivt() && !sagtTi && igjen <= 10000 && igjen > 3000 && !steg[nr].fastTid) {
         sagtTi = true;
         Lyd.pip(1, 440);
         Lyd.si('Ti sekunder igjen. Er du fortsatt svimmel, trykk på figuren øverst på skjermen for å få mer tid.');
       }
-      if (igjen <= 0) { if (nr === steg.length - 1) fullfor(); else gaaTil(nr + 1); return; }
+      if (igjen <= 0) {
+        // A er bare startstillingen og går videre av seg selv.
+        if (interaktivt() && !steg[nr].fastTid) ventPaaBedring(); else videre();
+        return;
+      }
     }
     tegnTid();
   }
@@ -193,16 +296,26 @@
     if ($('fase-melding').dataset.nokkel === nokkel) return;
     $('fase-melding').dataset.nokkel = nokkel;
     $('fase-melding').textContent = pause ? 'Pause'
+      : del === 'klar' ? '' : del === 'vent' ? 'Tiden er ute.'
       : del === 'lytt' ? `Hør etter. Holdetiden er ${s.fastTid || valg.tid} sekunder.`
         : del === 'starter' ? `Starter om ${sek} sekunder`
           : `Hold i ${sek} sekunder`;
   }
 
   function tegnTid() {
-    const del = fase === 'hold' ? 'hold' : snakker ? 'lytt' : 'starter';
+    const del = fase !== 'flytt' ? fase : snakker ? 'lytt' : 'starter';
     const s = steg[nr];
-    $('tid').textContent = del === 'lytt' ? s.fastTid || valg.tid : Math.max(0, Math.ceil(igjen / 1000));
-    $('tid-tekst').textContent = del === 'hold' ? 'Hold til svimmelheten har gitt seg'
+    const venter = del === 'klar' || del === 'vent';
+    const knapp = venter && !pause;
+    const hadde = !$('trykk').hidden;
+    if (!knapp && document.activeElement === $('trykk')) $('pause').focus({ preventScroll: true });
+    $('trykk').textContent = del === 'klar' ? PAA_PLASS : GITT_SEG;
+    $('trykk').hidden = !knapp;
+    if (knapp && !hadde) $('trykk').focus({ preventScroll: true });
+    $('pause').classList.toggle('hoved', !knapp);
+    document.querySelector('.kjor-tid').hidden = knapp;
+    $('tid').textContent = venter ? '' : del === 'lytt' ? s.fastTid || valg.tid : Math.max(0, Math.ceil(igjen / 1000));
+    $('tid-tekst').textContent = venter ? '' : del === 'hold' ? 'Hold til svimmelheten har gitt seg'
       : del === 'lytt' ? 'Hør etter' : 'Starter om';
     $('tid-pause').hidden = !pause;
     $('kjoring').dataset.fase = pause ? 'pause' : fase;
@@ -212,7 +325,7 @@
   }
 
   function merTid() {
-    if (fase !== 'hold') return;
+    if (fase !== 'hold' || interaktivt()) return;
     igjen += 30000;
     sagtTi = false;
     Lyd.pip(1, 520);
@@ -231,12 +344,12 @@
     settPause(!pause);
     if (pause) Lyd.si('Pause.');
     else if (fase === 'flytt' && snakker) lesSteg(); // avbrutt opplesning begynner på nytt
-    else Lyd.si('Fortsetter.');
+    else Lyd.si(fase === 'klar' ? PAA_PLASS : fase === 'vent' ? GITT_SEG : 'Fortsetter.');
     tegnTid();
   }
 
   function fullfor() {
-    fase = 'ferdig';
+    nyFase('ferdig');
     sekvens++;
     settPause(false);
     Lyd.stopp();
@@ -294,11 +407,33 @@
       if (e.checked) valg.tid = Number(e.value);
       e.addEventListener('change', () => { valg.tid = Number(e.value); });
     });
+    lesValg();
+    document.querySelectorAll('input[name="modus"]').forEach((e) => {
+      e.addEventListener('change', () => { valg.modus = e.value; lagreValg(); visModus(); visStemme(); });
+    });
+    $('skjerm').addEventListener('change', (e) => { valg.skjerm = e.target.checked; lagreValg(); sjekkSkjerm(); });
+    // Et trykk hvor som helst utenom de andre knappene teller.
+    $('kjoring').addEventListener('click', (e) => {
+      if (interaktivt() && !e.target.closest('button:not(#trykk), a')) trykk();
+    });
+    // En tast som holdes nede, skal ikke trykke flere ganger.
+    $('kjoring').addEventListener('keydown', (e) => {
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+    });
+    // Andre halvdel av et dobbelttrykk skal ikke treffe knappene på ferdigskjermen.
+    $('ferdig').addEventListener('click', (e) => {
+      if (performance.now() - faseStart < SPERRETID) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    const blaa = (flytt) => {
+      if (performance.now() - knappet < SPERRETID) return;
+      knappet = performance.now();
+      flytt();
+    };
     $('start').addEventListener('click', () => { rundeNr = 0; start(); });
     $('ny-runde').addEventListener('click', start);
     $('pause').addEventListener('click', vekslePause);
-    $('forrige').addEventListener('click', () => gaaTil(Math.max(0, nr - 1)));
-    $('neste').addEventListener('click', () => (nr === steg.length - 1 ? fullfor() : gaaTil(nr + 1)));
+    $('forrige').addEventListener('click', () => blaa(() => gaaTil(Math.max(0, nr - 1))));
+    $('neste').addEventListener('click', () => blaa(videre));
     $('mer').addEventListener('click', merTid);
     document.querySelectorAll('[data-avslutt]').forEach((b) => b.addEventListener('click', avslutt));
     $('svar-ja').addEventListener('click', () => svarBorte('ja'));
@@ -318,11 +453,14 @@
     });
     document.addEventListener('stemme-endret', visStemme);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && fase !== 'av' && fase !== 'ferdig') holdVaaken();
+      if (document.visibilityState !== 'visible') return;
+      if (paagaar()) holdVaaken(); else if (fase === 'av') sjekkSkjerm();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && fase !== 'av') avslutt();
     });
+    visModus();
+    sjekkSkjerm();
     visValg();
     visStemme();
     visLogg();

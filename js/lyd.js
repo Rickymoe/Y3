@@ -47,6 +47,9 @@
     },
     // Nedtelling: ett kort og lyst pip per sekund. Stillingspipene er mørkere, lengre og kommer tett.
     nedtellingspip() { if (ctx && ctx.state === 'running') tone(ctx.currentTime + 0.02, 1400, 0.08, 'triangle'); },
+    // Holdetiden er ute: to fallende toner. Påminnelsen er bare den siste.
+    tidenUte() { if (ctx && ctx.state === 'running') { tone(ctx.currentTime + 0.02, 784, 0.3); tone(ctx.currentTime + 0.36, 523, 0.6); } },
+    paaminnelse() { if (ctx && ctx.state === 'running') tone(ctx.currentTime + 0.02, 523, 0.6); },
     startsignal() { if (ctx && ctx.state === 'running') tone(ctx.currentTime + 0.02, 880, 0.5); },
     // Løses når teksten er lest, eller straks når stemme mangler eller svikter.
     si(tekst) {

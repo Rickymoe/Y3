@@ -1,6 +1,6 @@
 // Lagrer alle filene lokalt, slik at sidene virker uten nett.
 // Nye filer må inn i FILER, og VERSJON må økes når innholdet endres.
-const VERSJON = 'y3-v2';
+const VERSJON = 'y3-v3';
 const FILER = [
   './',
   'index.html',
