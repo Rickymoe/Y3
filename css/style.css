@@ -188,8 +188,13 @@ p { max-width: 62ch; text-wrap: pretty; }
 .interaktiv #mer-tekst { display: none; }
 .kjor-info { min-height: 0; overflow-y: auto; }
 .kjor-info h2 { margin-bottom: .4rem; }
-.styring { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: .6rem; background: var(--bunn); padding: .5rem 0 max(1rem, env(safe-area-inset-bottom)); }
+.styring { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; background: var(--bunn); padding: .5rem 0 max(1rem, env(safe-area-inset-bottom)); }
 .styring .knapp { min-width: 0; min-height: 5rem; font-size: 1.2rem; padding-inline: .2rem; }
+.testrad, .bekreft { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .6rem; }
+.testrad p, .bekreft p { grid-column: 1 / -1; font-size: 1rem; font-weight: 600; }
+.testrad p { color: var(--gul); }
+.testrad .knapp { min-height: 3rem; }
+.bekrefter .styring > :not(.bekreft) { display: none; }
 .ferdig { max-width: 34rem; margin: 4vh auto; display: grid; gap: 1.1rem; }
 .ferdig h2 { font-size: 2.2rem; margin: 0; }
 .ferdig h2:focus { outline: none; }
@@ -231,3 +236,10 @@ p { max-width: 62ch; text-wrap: pretty; }
 }
 .trykk:focus-visible { outline: 3px solid #1d1a10; outline-offset: -8px; }
 .valg span { text-align: center; line-height: 1.2; padding: .25rem .4rem; }
+@media (max-height: 26rem) and (orientation: landscape) and (min-width: 40rem) {
+  .testrad { grid-template-columns: 1.4fr 1fr 1fr; align-items: center; }
+  .testrad p { grid-column: auto; font-size: .85rem; line-height: 1.2; }
+  .testrad .knapp { min-height: 2.5rem; }
+}
+.bekrefter .mer { pointer-events: none; border-color: transparent; }
+.bekrefter #mer-tekst { visibility: hidden !important; }

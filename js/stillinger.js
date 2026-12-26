@@ -19,7 +19,6 @@
       id: 'B',
       tittel: 'Legg deg bakover',
       tekst: 'Legg deg raskt ned på ryggen, med hodet fortsatt vridd mot {syk}. Puta skal ligge under skuldrene, og hodet skal helle litt bakover.',
-      merknad: 'Kommer det ingen svimmelhet her, kan du sette deg opp igjen og avslutte.',
       flytt: 6,
       positur: { ligg: 83, kroppMot: 0, hodeMot: -45, bak: 24, hofte: 0, kne: 0, ut: 0, hoyde: 13 },
     },

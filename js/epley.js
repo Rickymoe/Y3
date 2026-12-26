@@ -9,10 +9,15 @@
   const PAA_PLASS = 'Trykk når du er på plass';
   const GITT_SEG = 'Trykk når svimmelheten har gitt seg';
   const LAGER = 'y3-epley-valg';
+  const PAUSETEKST = 'Bli i stillingen. Har du satt deg opp eller mistet stillingen, start på nytt fra A.';
+  // Bare med ?test=1 kan man hoppe mellom stillingene, og da loggføres ingenting.
+  const testmodus = new URLSearchParams(location.search).get('test') === '1';
+  let pauseFoer = false; // var øvelsen satt på pause da «Start på nytt» ble trykket?
   const valg = { ore: 'venstre', tid: 60, modus: 'interaktivt', skjerm: true };
   let faseStart = 0;
   let knappet = -SPERRETID;
   let henterLaas = false;
+  let faseKnapp = 0;
   let steg = [];
   let nr = 0;
   let fase = 'av'; // av, flytt, klar, hold, vent, ferdig. klar og vent finnes bare i «Interaktivt».
@@ -184,6 +189,7 @@
     $('steg-merknad').textContent = s.merknad;
     $('forrige').disabled = nr === 0;
     $('neste').textContent = nr === steg.length - 1 ? 'Fullfør' : 'Neste';
+    lukkBekreft();
     document.querySelectorAll('#framdrift li').forEach((li, k) => {
       li.classList.toggle('gjort', k < nr);
       if (k === nr) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
@@ -295,7 +301,7 @@
     const nokkel = `${rundeNr}-${nr}-${del}-${pause}`;
     if ($('fase-melding').dataset.nokkel === nokkel) return;
     $('fase-melding').dataset.nokkel = nokkel;
-    $('fase-melding').textContent = pause ? 'Pause'
+    $('fase-melding').textContent = pause ? 'Pause' // teksten leses opp fra vekslePause
       : del === 'klar' ? '' : del === 'vent' ? 'Tiden er ute.'
       : del === 'lytt' ? `Hør etter. Holdetiden er ${s.fastTid || valg.tid} sekunder.`
         : del === 'starter' ? `Starter om ${sek} sekunder`
@@ -318,6 +324,8 @@
     $('tid-tekst').textContent = venter ? '' : del === 'hold' ? 'Hold til svimmelheten har gitt seg'
       : del === 'lytt' ? 'Hør etter' : 'Starter om';
     $('tid-pause').hidden = !pause;
+    $('tid-pause').textContent = pause ? `Pause. ${PAUSETEKST}` : '';
+    $('tid-tekst').hidden = pause;
     $('kjoring').dataset.fase = pause ? 'pause' : fase;
     $('kjoring').dataset.del = del;
     meldFase(del);
@@ -325,7 +333,7 @@
   }
 
   function merTid() {
-    if (fase !== 'hold' || interaktivt()) return;
+    if (fase !== 'hold' || interaktivt() || !$('bekreft').hidden) return;
     igjen += 30000;
     sagtTi = false;
     Lyd.pip(1, 520);
@@ -342,10 +350,35 @@
 
   function vekslePause() {
     settPause(!pause);
-    if (pause) Lyd.si('Pause.');
+    if (pause) Lyd.si(`Pause. ${PAUSETEKST}`);
     else if (fase === 'flytt' && snakker) lesSteg(); // avbrutt opplesning begynner på nytt
     else Lyd.si(fase === 'klar' ? PAA_PLASS : fase === 'vent' ? GITT_SEG : 'Fortsetter.');
     tegnTid();
+  }
+
+  // ---------- Start på nytt ----------
+  function spoerOmstart() {
+    pauseFoer = pause;
+    settPause(true);
+    tegnTid();
+    $('bekreft').hidden = false;
+    $('kjoring').classList.add('bekrefter');
+    faseKnapp = performance.now();
+    $('bekreft-nei').focus();
+  }
+  function lukkBekreft() {
+    $('bekreft').hidden = true;
+    $('kjoring').classList.remove('bekrefter');
+  }
+  function avbrytOmstart() {
+    lukkBekreft();
+    if (!pauseFoer) vekslePause();
+    $('omstart').focus();
+  }
+  function startPaaNytt() {
+    if (performance.now() - faseKnapp < SPERRETID) return;
+    gaaTil(0);
+    $('pause').focus();
   }
 
   function fullfor() {
@@ -353,12 +386,12 @@
     sekvens++;
     settPause(false);
     Lyd.stopp();
-    const lagret = Logg.leggTil(valg.ore);
+    const lagret = testmodus ? false : Logg.leggTil(valg.ore);
     $('aktiv').hidden = true;
     $('ferdig').hidden = false;
     $('kjoring').dataset.fase = 'ferdig';
     $('ferdig-antall').textContent = lagret
-      ? `Runden er lagt i loggen. Du har gjort ${Logg.iDag().length} i dag.` : 'Runden ble ikke lagret, fordi nettleseren ikke tillater lagring.';
+      ? `Runden er lagt i loggen. Du har gjort ${Logg.iDag().length} i dag.` : testmodus ? 'Testmodus. Runden er ikke loggført.' : 'Runden ble ikke lagret, fordi nettleseren ikke tillater lagring.';
     $('angre').hidden = !lagret;
     $('svar').textContent = '';
     const flere = rundeNr < MAKS_PER_GANG && Logg.iDag().length < MAKS_PER_DAG;
@@ -373,7 +406,7 @@
   }
 
   function svarBorte(svar) {
-    Logg.settBorte(svar);
+    if (!testmodus) Logg.settBorte(svar);
     const flere = $('ny-runde').dataset.flere === 'ja';
     $('svar').textContent = svar === 'ja'
       ? 'Fint. Da kan du slutte med øvelsen. Du kan likevel være litt ustø en stund.'
@@ -386,6 +419,7 @@
     fase = 'av';
     sekvens++;
     clearInterval(klokke);
+    lukkBekreft();
     Lyd.stopp();
     slippSkjerm();
     $('kjoring').hidden = true;
@@ -432,6 +466,11 @@
     $('start').addEventListener('click', () => { rundeNr = 0; start(); });
     $('ny-runde').addEventListener('click', start);
     $('pause').addEventListener('click', vekslePause);
+    $('omstart').addEventListener('click', spoerOmstart);
+    $('bekreft-ja').addEventListener('click', startPaaNytt);
+    $('bekreft-nei').addEventListener('click', avbrytOmstart);
+    $('testrad').hidden = !testmodus;
+    $('test-merke').hidden = !testmodus;
     $('forrige').addEventListener('click', () => blaa(() => gaaTil(Math.max(0, nr - 1))));
     $('neste').addEventListener('click', () => blaa(videre));
     $('mer').addEventListener('click', merTid);
@@ -457,7 +496,8 @@
       if (paagaar()) holdVaaken(); else if (fase === 'av') sjekkSkjerm();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && fase !== 'av') avslutt();
+      if (e.key !== 'Escape' || fase === 'av') return;
+      if ($('bekreft').hidden) avslutt(); else avbrytOmstart();
     });
     visModus();
     sjekkSkjerm();

@@ -71,6 +71,8 @@
       <button type="button" id="prov-lyd" class="knapp">Prøv lyden</button>
       <p id="stemme-status" role="status"></p>
     </div>
+    <p class="figur-hjelp">Du kan ikke hoppe mellom stegene. Rekkefølgen og tiden i hver stilling må holdes for at krystallene skal følge riktig bane. Mister du stillingen, starter du på nytt fra A.</p>
+    <p id="test-merke" class="varsel" hidden><strong>Testmodus.</strong> Forrige og Neste vises, og runder loggføres ikke.</p>
     <p id="sperre" class="varsel" role="alert" hidden></p>
     <button type="button" id="start" class="knapp hoved">Start med venstre øre</button>
   </section>
@@ -117,6 +119,7 @@
       <li>1177 bruker ett minutt per stilling. Hopkins bruker 30 sekunder. Michigan ber deg vente til svimmelheten har gitt seg, og så 30 sekunder til. Derfor er 60 sekunder forvalgt.</li>
       <li>1177 lar deg sitte ett minutt med hodet bøyd ned mot den friske siden. Michigan lar deg sitte i 15 minutter med hodet rett. Siden følger 1177 og ber deg deretter bli sittende til du er stø.</li>
       <li>1177 lar hodet henge bakover også når du ligger på siden. Michigan vil ha hodet på linje med ryggraden, og figuren viser det.</li>
+      <li>Michigan skriver at du kan sette deg opp og avslutte hvis du ikke blir svimmel i stilling B. Siden har ikke med det rådet i øvelsen. Er du ikke bedre etter en uke, bør du kontakte lege.</li>
     </ul>
     <p id="frakoblet-status" class="dempet" role="status"></p>
   </section>
@@ -135,7 +138,7 @@
       <span id="mer-tekst"></span>
     </button>
     <div class="kjor-info">
-      <div class="kjor-tid" role="timer" aria-live="off"><span id="tid" class="tid"></span><span class="tid-info"><span id="tid-tekst"></span><span id="tid-pause" hidden>Pause</span></span></div>
+      <div class="kjor-tid" role="timer" aria-live="off"><span id="tid" class="tid"></span><span class="tid-info"><span id="tid-tekst"></span><span id="tid-pause" hidden></span></span></div>
       <button type="button" id="trykk" class="knapp hoved trykk" hidden></button>
       <p id="fase-melding" class="kun-skjermleser" role="status"></p>
       <div aria-live="polite">
@@ -146,9 +149,18 @@
       <p id="laas-status" class="dempet" hidden>Skjermen kan slukke av seg selv. Øk skjermtiden i telefonens innstillinger.</p>
     </div>
     <div class="styring">
-      <button type="button" id="forrige" class="knapp">Forrige</button>
+      <div id="testrad" class="testrad" hidden>
+        <p>Testmodus. Runden loggføres ikke.</p>
+        <button type="button" id="forrige" class="knapp">Forrige</button>
+        <button type="button" id="neste" class="knapp">Neste</button>
+      </div>
       <button type="button" id="pause" class="knapp hoved">Pause</button>
-      <button type="button" id="neste" class="knapp">Neste</button>
+      <button type="button" id="omstart" class="knapp">Start på nytt</button>
+      <div id="bekreft" class="bekreft" role="alertdialog" aria-labelledby="bekreft-t" hidden>
+        <p id="bekreft-t">Starte på nytt fra A? Denne runden loggføres ikke.</p>
+        <button type="button" id="bekreft-ja" class="knapp">Ja, start på nytt</button>
+        <button type="button" id="bekreft-nei" class="knapp hoved">Avbryt</button>
+      </div>
     </div>
   </div>
   <div id="ferdig" class="ferdig" hidden>
